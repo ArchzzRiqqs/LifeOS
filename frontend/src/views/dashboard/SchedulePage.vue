@@ -2,7 +2,7 @@
     import { useSchedule } from '@/composables/useSchedule'
     import type { ScheduleEventType } from '@/types/schedule'
 
-    const { sortedEvents } = useSchedule()
+    const { todayEvents } = useSchedule()
 
     const typeStyles: Record<ScheduleEventType, string> = {
         work: 'bg-slate-900 text-white',
@@ -24,7 +24,7 @@
         <h2 class="font-poppins text-lg font-bold">Jadwal Hari Ini</h2>
 
         <div class="mt-6 space-y-1">
-            <div v-for="event in sortedEvents" :key="event.id" class="flex gap-4 py-3">
+            <div v-for="event in todayEvents" :key="event.id" class="flex gap-4 py-3">
                 <div class="w-20 shrink-0 text-sm font-semibold text-slate-500">
                     {{ event.startTime }}
                     <span class="block text-xs font-normal text-slate-400">{{ event.endTime }}</span>
@@ -39,7 +39,7 @@
                 </div>
             </div>
 
-            <p v-if="sortedEvents.length === 0" class="py-8 text-center text-sm text-slate-400">
+            <p v-if="todayEvents.length === 0" class="py-8 text-center text-sm text-slate-400">
                 Belum ada jadwal hari ini.
             </p>
         </div>

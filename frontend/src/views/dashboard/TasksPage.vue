@@ -2,8 +2,12 @@
     import { computed, ref } from 'vue'
     import { CheckCircle2, Plus, Trash2 } from 'lucide-vue-next'
     import { useTasks } from '@/composables/useTasks'
+    import { useConfirm } from '@/composables/useConfirm'
+    import { useToast } from '@/composables/useToast'
 
     const { tasks, toggleTask, addTask, removeTask } = useTasks()
+    const confirm = useConfirm()
+    const toast = useToast()
 
     const newTaskTitle = ref('')
     const filter = ref<'all' | 'pending' | 'done'>('all')
@@ -21,8 +25,17 @@
     }
 
     function handleAdd() {
+        if (!newTaskTitle.value.trim()) return
         addTask(newTaskTitle.value)
+        toast.success('Tugas ditambahkan')
         newTaskTitle.value = ''
+    }
+
+    async function handleRemove(id: string, title: string) {
+        const ok = await confirm(`"${title}" akan dihapus permanen dan gak bisa dikembalikan.`, 'Hapus tugas ini?')
+        if (!ok) return
+        removeTask(id)
+        toast.info('Tugas dihapus')
     }
 </script>
 
@@ -36,7 +49,9 @@
         </form>
 
         <div class="flex gap-2">
-            <button v-for="tab in (['all', 'pending', 'done'] as const)" :key="tab" @click="filter = tab" class="rounded-lg px-4 py-1.5 text-sm font-medium transition-colors" :class="filter === tab ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'">
+            <button v-for="tab in (['all', 'pending', 'done'] as const)" :key="tab" @click="filter = tab"
+                class="rounded-lg px-4 py-1.5 text-sm font-medium transition-colors"
+                :class="filter === tab ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'">
                 {{ tab === 'all' ? 'Semua' : tab === 'pending' ? 'Belum selesai' : 'Selesai' }}
             </button>
         </div>
@@ -57,7 +72,7 @@
 
                 <span class="text-xs text-slate-400">{{ task.dueDate }}</span>
 
-                <button @click="removeTask(task.id)" class="rounded-lg p-1.5 text-slate-300 opacity-0 transition-all hover:bg-slate-50 hover:text-rose-500 group-hover:opacity-100" aria-label="Hapus tugas">
+                <button @click="handleRemove(task.id, task.title)" class="rounded-lg p-1.5 text-slate-300 opacity-0 transition-all hover:bg-slate-50 hover:text-rose-500 group-hover:opacity-100" aria-label="Hapus tugas">
                     <Trash2 :size="16" />
                 </button>
             </div>

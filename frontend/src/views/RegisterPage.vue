@@ -1,15 +1,59 @@
 <script setup lang="ts">
-    import { ref } from 'vue'
-    import { Eye, EyeOff, ArrowLeft, Mail, Lock, User } from 'lucide-vue-next'
-    import AppLogo from '@/components/AppLogo.vue'
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { Eye, EyeOff, ArrowLeft, Mail, Lock, User } from 'lucide-vue-next'
+import AppLogo from '@/components/AppLogo.vue'
+import { useAuth } from '@/composables/useAuth'
+import { useToast } from '@/composables/useToast'
 
-    const showPassword = ref(false)
-    const showConfirmPassword = ref(false)
-    const name = ref('')
-    const email = ref('')
-    const password = ref('')
-    const confirmPassword = ref('')
-    const agreeTerms = ref(false)
+const router = useRouter()
+const { register } = useAuth()
+const toast = useToast()
+
+const showPassword = ref(false)
+const showConfirmPassword = ref(false)
+const name = ref('')
+const email = ref('')
+const password = ref('')
+const confirmPassword = ref('')
+const agreeTerms = ref(false)
+
+const errors = ref<{ name?: string; email?: string; password?: string; confirmPassword?: string; agreeTerms?: string }>({})
+
+function validate(): boolean {
+    errors.value = {}
+
+    if (!name.value.trim()) errors.value.name = 'Nama wajib diisi'
+
+    if (!email.value.trim()) {
+        errors.value.email = 'Email wajib diisi'
+    } else if (!/^\S+@\S+\.\S+$/.test(email.value)) {
+        errors.value.email = 'Format email gak valid'
+    }
+
+    if (!password.value) {
+        errors.value.password = 'Password wajib diisi'
+    } else if (password.value.length < 8) {
+        errors.value.password = 'Password minimal 8 karakter'
+    }
+
+    if (password.value && confirmPassword.value !== password.value) {
+        errors.value.confirmPassword = 'Konfirmasi password gak cocok'
+    }
+
+    if (!agreeTerms.value) {
+        errors.value.agreeTerms = 'Kamu harus menyetujui Syarat & Ketentuan'
+    }
+
+    return Object.keys(errors.value).length === 0
+}
+
+function handleSubmit() {
+    if (!validate()) return
+    register(name.value.trim(), email.value, password.value)
+    toast.success('Akun berhasil dibuat')
+    router.push({ name: 'dashboard-overview' })
+}
 </script>
 
 <template>
@@ -39,15 +83,18 @@
                         </p>
                     </div>
 
-                    <form class="mt-8 space-y-5" @submit.prevent>
+                    <form class="mt-8 space-y-5" @submit.prevent="handleSubmit" novalidate>
                         <div>
                             <label for="name" class="mb-2 block text-sm font-semibold text-slate-700">
                                 Nama lengkap
                             </label>
                             <div class="relative">
                                 <User class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" :size="18" />
-                                <input id="name" v-model="name" type="text" placeholder="Nama kamu" autocomplete="name" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 pl-11 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10" />
+                                <input id="name" v-model="name" type="text" placeholder="Nama kamu" autocomplete="name"
+                                    class="w-full rounded-xl border bg-white px-4 py-3 pl-11 text-sm outline-none transition-all placeholder:text-slate-400 focus:ring-4"
+                                    :class="errors.name ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/10' : 'border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/10'" />
                             </div>
+                            <p v-if="errors.name" class="mt-1.5 text-xs font-medium text-rose-500">{{ errors.name }}</p>
                         </div>
 
                         <div>
@@ -56,8 +103,11 @@
                             </label>
                             <div class="relative">
                                 <Mail class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" :size="18" />
-                                <input id="email" v-model="email" type="email" placeholder="nama@email.com" autocomplete="email" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 pl-11 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10" />
+                                <input id="email" v-model="email" type="email" placeholder="nama@email.com" autocomplete="email"
+                                    class="w-full rounded-xl border bg-white px-4 py-3 pl-11 text-sm outline-none transition-all placeholder:text-slate-400 focus:ring-4"
+                                    :class="errors.email ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/10' : 'border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/10'" />
                             </div>
+                            <p v-if="errors.email" class="mt-1.5 text-xs font-medium text-rose-500">{{ errors.email }}</p>
                         </div>
 
                         <div>
@@ -66,12 +116,15 @@
                             </label>
                             <div class="relative">
                                 <Lock class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" :size="18" />
-                                <input id="password" v-model="password" :type="showPassword ? 'text' : 'password'" placeholder="Minimal 8 karakter" autocomplete="new-password" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 pl-11 pr-12 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10" />
+                                <input id="password" v-model="password" :type="showPassword ? 'text' : 'password'" placeholder="Minimal 8 karakter" autocomplete="new-password"
+                                    class="w-full rounded-xl border bg-white px-4 py-3 pl-11 pr-12 text-sm outline-none transition-all placeholder:text-slate-400 focus:ring-4"
+                                    :class="errors.password ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/10' : 'border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/10'" />
                                 <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600" @click="showPassword = !showPassword" :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'">
                                     <EyeOff v-if="showPassword" :size="18" />
                                     <Eye v-else :size="18" />
                                 </button>
                             </div>
+                            <p v-if="errors.password" class="mt-1.5 text-xs font-medium text-rose-500">{{ errors.password }}</p>
                         </div>
 
                         <div>
@@ -80,22 +133,28 @@
                             </label>
                             <div class="relative">
                                 <Lock class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" :size="18" />
-                                <input id="confirmPassword" v-model="confirmPassword" :type="showConfirmPassword ? 'text' : 'password'" placeholder="Ulangi password" autocomplete="new-password" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 pl-11 pr-12 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10" />
+                                <input id="confirmPassword" v-model="confirmPassword" :type="showConfirmPassword ? 'text' : 'password'" placeholder="Ulangi password" autocomplete="new-password"
+                                    class="w-full rounded-xl border bg-white px-4 py-3 pl-11 pr-12 text-sm outline-none transition-all placeholder:text-slate-400 focus:ring-4"
+                                    :class="errors.confirmPassword ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/10' : 'border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/10'" />
                                 <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600" @click="showConfirmPassword = !showConfirmPassword" :aria-label="showConfirmPassword ? 'Sembunyikan password' : 'Tampilkan password'">
                                     <EyeOff v-if="showConfirmPassword" :size="18" />
                                     <Eye v-else :size="18" />
                                 </button>
                             </div>
+                            <p v-if="errors.confirmPassword" class="mt-1.5 text-xs font-medium text-rose-500">{{ errors.confirmPassword }}</p>
                         </div>
 
-                        <div class="flex items-start gap-2.5">
-                            <input id="agreeTerms" v-model="agreeTerms" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-500 transition focus:ring-emerald-500 focus:ring-offset-0 cursor-pointer" />
-                            <label for="agreeTerms" class="text-sm leading-5 text-slate-600 cursor-pointer select-none">
-                                Saya setuju dengan
-                                <a href="#" class="font-semibold text-emerald-600 hover:text-emerald-700">Syarat & Ketentuan</a>
-                                dan
-                                <a href="#" class="font-semibold text-emerald-600 hover:text-emerald-700">Kebijakan Privasi</a>
-                            </label>
+                        <div>
+                            <div class="flex items-start gap-2.5">
+                                <input id="agreeTerms" v-model="agreeTerms" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-500 transition focus:ring-emerald-500 focus:ring-offset-0 cursor-pointer" />
+                                <label for="agreeTerms" class="text-sm leading-5 text-slate-600 cursor-pointer select-none">
+                                    Saya setuju dengan
+                                    <a href="#" class="font-semibold text-emerald-600 hover:text-emerald-700">Syarat & Ketentuan</a>
+                                    dan
+                                    <a href="#" class="font-semibold text-emerald-600 hover:text-emerald-700">Kebijakan Privasi</a>
+                                </label>
+                            </div>
+                            <p v-if="errors.agreeTerms" class="mt-1.5 text-xs font-medium text-rose-500">{{ errors.agreeTerms }}</p>
                         </div>
 
                         <button type="submit" class="group relative w-full overflow-hidden rounded-xl bg-emerald-500 px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-500/20 transition-all hover:bg-emerald-600 hover:shadow-emerald-500/30 active:scale-[0.98]">

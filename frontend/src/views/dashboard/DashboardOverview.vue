@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { CheckCircle2, CheckSquare, Flame, Target } from 'lucide-vue-next'
-import { useTasks } from '@/composables/useTasks'
-import { useGoals } from '@/composables/useGoals'
-import { useHabits } from '@/composables/useHabits'
-import { useSchedule } from '@/composables/useSchedule'
-import StatCard from '@/components/ui/StatCard.vue'
+    import { CheckCircle2, CheckSquare, Flame, Target } from 'lucide-vue-next'
+    import { useTasks } from '@/composables/useTasks'
+    import { useGoals } from '@/composables/useGoals'
+    import { useHabits } from '@/composables/useHabits'
+    import { useSchedule } from '@/composables/useSchedule'
+    import StatCard from '@/components/ui/StatCard.vue'
 
-const { pendingTasks, completedTasks, completionRate } = useTasks()
-const { goals, goalsOnTrackCount } = useGoals()
-const { habits, completedTodayCount, longestStreak, toggleToday } = useHabits()
-const { sortedEvents } = useSchedule()
+    const { pendingTasks, completedTasks, completionRate } = useTasks()
+    const { goals, goalsOnTrackCount } = useGoals()
+    const { habits, completedTodayCount, longestStreak, toggleToday } = useHabits()
+    const { todayEvents } = useSchedule()
 
-const weeklyBars = [38, 52, 68, 58, 82, 64, 46]
+    const weeklyBars = [38, 52, 68, 58, 82, 64, 46]
 </script>
 
 <template>
@@ -74,7 +74,7 @@ const weeklyBars = [38, 52, 68, 58, 82, 64, 46]
             <div class="rounded-2xl border border-slate-200 bg-white p-6">
                 <h2 class="font-poppins text-lg font-bold">Jadwal Hari Ini</h2>
                 <div class="mt-5 space-y-4">
-                    <div v-for="event in sortedEvents.slice(0, 5)" :key="event.id" class="flex gap-3">
+                    <div v-for="event in todayEvents.slice(0, 5)" :key="event.id" class="flex gap-3">
                         <span class="w-12 shrink-0 text-xs font-semibold text-slate-400">{{ event.startTime }}</span>
                         <div class="flex-1 border-l-2 border-emerald-200 pl-3">
                             <p class="text-sm font-medium">{{ event.title }}</p>

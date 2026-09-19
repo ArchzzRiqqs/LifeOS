@@ -3,7 +3,13 @@ import { useScheduleStore } from '@/stores/schedule.store'
 
 export function useSchedule() {
     const store = useScheduleStore()
-    const { events, sortedEvents } = storeToRefs(store)
+    const { events, sortedEvents, todayEvents, eventsByDate } = storeToRefs(store)
 
-    return { events, sortedEvents }
+    return {
+        events,
+        sortedEvents,
+        todayEvents,
+        eventsByDate,
+        eventsForDate: store.eventsForDate,
+    }
 }

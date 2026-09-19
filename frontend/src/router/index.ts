@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 import LandingPage from '../views/LandingPage.vue'
+import { registerSeoGuard } from './seo-guard'
+import { useAuthStore } from '../stores/auth.store'
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -72,6 +74,24 @@ const router = createRouter({
                     },
                 },
                 {
+                    path: 'calendar',
+                    name: 'dashboard-calendar',
+                    component: () =>
+                        import('../views/dashboard/CalendarPage.vue'),
+                    meta: {
+                        title: 'Calendar',
+                    },
+                },
+                {
+                    path: 'journal',
+                    name: 'dashboard-journal',
+                    component: () =>
+                        import('../views/dashboard/JournalPage.vue'),
+                    meta: {
+                        title: 'Journal',
+                    },
+                },
+                {
                     path: 'analytics',
                     name: 'dashboard-analytics',
                     component: () =>
@@ -80,9 +100,39 @@ const router = createRouter({
                         title: 'Analytics',
                     },
                 },
+                {
+                    path: 'profile',
+                    name: 'dashboard-profile',
+                    component: () =>
+                        import('../views/dashboard/ProfilePage.vue'),
+                    meta: {
+                        title: 'Profile',
+                    },
+                },
             ],
+        },
+        {
+            path: '/:pathMatch(.*)*',
+            name: 'not-found',
+            component: () => import('../views/NotFoundPage.vue'),
         },
     ],
 })
+
+router.beforeEach((to) => {
+    const auth = useAuthStore()
+    const isDashboardRoute = to.path.startsWith('/dashboard')
+    const isAuthPage = to.name === 'login' || to.name === 'register'
+
+    if (isDashboardRoute && !auth.isAuthenticated) {
+        return { name: 'login' }
+    }
+
+    if (isAuthPage && auth.isAuthenticated) {
+        return { name: 'dashboard-overview' }
+    }
+})
+
+registerSeoGuard(router)
 
 export default router

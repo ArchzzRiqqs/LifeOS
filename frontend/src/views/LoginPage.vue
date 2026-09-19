@@ -1,12 +1,46 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { Eye, EyeOff, ArrowLeft, Mail, Lock } from 'lucide-vue-next'
 import AppLogo from '@/components/AppLogo.vue'
+import { useAuth } from '@/composables/useAuth'
+import { useToast } from '@/composables/useToast'
+
+const router = useRouter()
+const { login } = useAuth()
+const toast = useToast()
 
 const showPassword = ref(false)
 const email = ref('')
 const password = ref('')
 const remember = ref(false)
+
+const errors = ref<{ email?: string; password?: string }>({})
+
+function validate(): boolean {
+    errors.value = {}
+
+    if (!email.value.trim()) {
+        errors.value.email = 'Email wajib diisi'
+    } else if (!/^\S+@\S+\.\S+$/.test(email.value)) {
+        errors.value.email = 'Format email gak valid'
+    }
+
+    if (!password.value) {
+        errors.value.password = 'Password wajib diisi'
+    } else if (password.value.length < 8) {
+        errors.value.password = 'Password minimal 8 karakter'
+    }
+
+    return Object.keys(errors.value).length === 0
+}
+
+function handleSubmit() {
+    if (!validate()) return
+    login(email.value, password.value)
+    toast.success('Berhasil masuk')
+    router.push({ name: 'dashboard-overview' })
+}
 </script>
 
 <template>
@@ -36,15 +70,18 @@ const remember = ref(false)
                         </p>
                     </div>
 
-                    <form class="mt-8 space-y-5" @submit.prevent>
+                    <form class="mt-8 space-y-5" @submit.prevent="handleSubmit" novalidate>
                         <div>
                             <label for="email" class="mb-2 block text-sm font-semibold text-slate-700">
                                 Email
                             </label>
                             <div class="relative">
                                 <Mail class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" :size="18" />
-                                <input id="email" v-model="email" type="email" placeholder="nama@email.com" autocomplete="email" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 pl-11 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10" />
+                                <input id="email" v-model="email" type="email" placeholder="nama@email.com" autocomplete="email"
+                                    class="w-full rounded-xl border bg-white px-4 py-3 pl-11 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:ring-4"
+                                    :class="errors.email ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/10' : 'border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/10'" />
                             </div>
+                            <p v-if="errors.email" class="mt-1.5 text-xs font-medium text-rose-500">{{ errors.email }}</p>
                         </div>
 
                         <div>
@@ -58,12 +95,15 @@ const remember = ref(false)
                             </div>
                             <div class="relative">
                                 <Lock class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" :size="18" />
-                                <input id="password" v-model="password" :type="showPassword ? 'text' : 'password'" placeholder="Masukkan password" autocomplete="current-password" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 pl-11 pr-12 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10" />
+                                <input id="password" v-model="password" :type="showPassword ? 'text' : 'password'" placeholder="Masukkan password" autocomplete="current-password"
+                                    class="w-full rounded-xl border bg-white px-4 py-3 pl-11 pr-12 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:ring-4"
+                                    :class="errors.password ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/10' : 'border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/10'" />
                                 <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600" @click="showPassword = !showPassword" :aria-label="showPassword ? 'Sembunyikan password' : 'Tampilkan password'">
                                     <EyeOff v-if="showPassword" :size="18" />
                                     <Eye v-else :size="18" />
                                 </button>
                             </div>
+                            <p v-if="errors.password" class="mt-1.5 text-xs font-medium text-rose-500">{{ errors.password }}</p>
                         </div>
 
                         <div class="flex items-center gap-2.5">
