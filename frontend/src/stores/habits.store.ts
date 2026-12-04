@@ -1,26 +1,53 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { api } from '@/utils/api'
 import type { Habit } from '@/types/habit'
 
+interface HabitApi {
+    id: number
+    title: string
+    streak: number
+    completed_today: boolean
+    history: boolean[]
+}
+
+function mapHabit(h: HabitApi): Habit {
+    return {
+        id: String(h.id),
+        title: h.title,
+        streak: h.streak,
+        completedToday: h.completed_today,
+        history: h.history,
+    }
+}
+
 export const useHabitsStore = defineStore('habits', () => {
-    const habits = ref<Habit[]>([
-        { id: 'h1', title: 'Baca 20 menit', streak: 21, history: [true, true, true, false, true, true, true], completedToday: true },
-        { id: 'h2', title: 'Olahraga ringan', streak: 6, history: [false, true, true, true, true, false, true], completedToday: true },
-        { id: 'h3', title: 'Tidur sebelum jam 11', streak: 3, history: [true, false, true, false, true, true, false], completedToday: false },
-        { id: 'h4', title: 'Minum 2L air', streak: 12, history: [true, true, true, true, false, true, true], completedToday: false },
-    ])
+    const habits = ref<Habit[]>([])
 
     const completedTodayCount = computed(() => habits.value.filter((h) => h.completedToday).length)
-    const longestStreak = computed(() =>
-        habits.value.reduce((max, h) => (h.streak > max ? h.streak : max), 0),
-    )
+    const longestStreak = computed(() => habits.value.reduce((max, h) => (h.streak > max ? h.streak : max), 0))
 
-    function toggleToday(id: string) {
-        const habit = habits.value.find((h) => h.id === id)
-        if (!habit) return
-        habit.completedToday = !habit.completedToday
-        habit.streak = habit.completedToday ? habit.streak + 1 : Math.max(0, habit.streak - 1)
+    async function fetchHabits() {
+        const { data } = await api.get('/api/habits')
+        habits.value = data.map(mapHabit)
     }
 
-    return { habits, completedTodayCount, longestStreak, toggleToday }
+    async function addHabit(title: string) {
+        if (!title.trim()) return
+        const { data } = await api.post('/api/habits', { title: title.trim() })
+        habits.value.push(mapHabit(data))
+    }
+
+    async function toggleToday(id: string) {
+        const { data } = await api.post(`/api/habits/${id}/toggle`)
+        const idx = habits.value.findIndex((h) => h.id === id)
+        if (idx !== -1) habits.value[idx] = mapHabit(data)
+    }
+
+    async function removeHabit(id: string) {
+        await api.delete(`/api/habits/${id}`)
+        habits.value = habits.value.filter((h) => h.id !== id)
+    }
+
+    return { habits, completedTodayCount, longestStreak, fetchHabits, addHabit, toggleToday, removeHabit }
 })

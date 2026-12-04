@@ -9,6 +9,9 @@ export function useHabits() {
         habits,
         completedTodayCount,
         longestStreak,
+        fetchHabits: store.fetchHabits,
+        addHabit: store.addHabit,
         toggleToday: store.toggleToday,
+        removeHabit: store.removeHabit,
     }
 }

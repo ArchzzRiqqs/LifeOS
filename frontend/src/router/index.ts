@@ -119,10 +119,15 @@ const router = createRouter({
     ],
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
     const auth = useAuthStore()
     const isDashboardRoute = to.path.startsWith('/dashboard')
     const isAuthPage = to.name === 'login' || to.name === 'register'
+
+    // Wait for auth to be initialized before making redirect decisions
+    if (!auth.initialized) {
+        await auth.init()
+    }
 
     if (isDashboardRoute && !auth.isAuthenticated) {
         return { name: 'login' }

@@ -29,6 +29,7 @@ const selectedDate = ref(new Date())
         const dates = weekDates.value
         const start = dates[0]
         const end = dates[6]
+        if (!start || !end) return ''
         return `${start.getDate()} — ${end.getDate()} ${MONTH_LABELS[end.getMonth()]} ${end.getFullYear()}`
     })
 

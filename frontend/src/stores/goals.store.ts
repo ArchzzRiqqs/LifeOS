@@ -1,57 +1,69 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import type { Goal } from '@/types/goal'
+import { api } from '@/utils/api'
+import type { Goal, Milestone } from '@/types/goal'
+
+interface GoalApi {
+    id: number
+    title: string
+    category: string
+    deadline: string | null
+    milestones: { id: number; label: string; done: boolean }[]
+}
+
+function mapGoal(g: GoalApi): Goal {
+    return {
+        id: String(g.id),
+        title: g.title,
+        category: g.category,
+        deadline: g.deadline ?? '',
+        milestones: g.milestones.map((m) => ({ id: String(m.id), label: m.label, done: m.done })),
+    }
+}
 
 export const useGoalsStore = defineStore('goals', () => {
-    const goals = ref<Goal[]>([
-        {
-            id: 'g1',
-            title: 'Lulus tepat waktu dengan IPK stabil',
-            category: 'Akademik',
-            deadline: '2027-06-30',
-            milestones: [
-                { id: 'm1', label: 'Selesaikan proposal skripsi', done: true },
-                { id: 'm2', label: 'Seminar proposal', done: true },
-                { id: 'm3', label: 'Penelitian & pengumpulan data', done: false },
-                { id: 'm4', label: 'Sidang akhir', done: false },
-            ],
-        },
-        {
-            id: 'g2',
-            title: 'Kuasai fundamental Frontend Development',
-            category: 'Karier',
-            deadline: '2026-12-31',
-            milestones: [
-                { id: 'm5', label: 'Selesaikan kursus Vue 3', done: true },
-                { id: 'm6', label: 'Bangun 3 project portofolio', done: true },
-                { id: 'm7', label: 'Kontribusi ke 1 open source project', done: false },
-            ],
-        },
-        {
-            id: 'g3',
-            title: 'Rutin olahraga 4x seminggu',
-            category: 'Kesehatan',
-            deadline: '2026-10-31',
-            milestones: [
-                { id: 'm8', label: 'Konsisten 2 minggu pertama', done: true },
-                { id: 'm9', label: 'Konsisten 1 bulan penuh', done: false },
-            ],
-        },
-    ])
+    const goals = ref<Goal[]>([])
 
     function progressOf(goal: Goal) {
         if (goal.milestones.length === 0) return 0
-        const done = goal.milestones.filter((m) => m.done).length
-        return Math.round((done / goal.milestones.length) * 100)
+        return Math.round((goal.milestones.filter((m) => m.done).length / goal.milestones.length) * 100)
     }
 
     const goalsOnTrackCount = computed(() => goals.value.filter((g) => progressOf(g) >= 50).length)
 
-    function toggleMilestone(goalId: string, milestoneId: string) {
-        const goal = goals.value.find((g) => g.id === goalId)
-        const milestone = goal?.milestones.find((m) => m.id === milestoneId)
-        if (milestone) milestone.done = !milestone.done
+    async function fetchGoals() {
+        const { data } = await api.get('/api/goals')
+        goals.value = data.map(mapGoal)
     }
 
-    return { goals, progressOf, goalsOnTrackCount, toggleMilestone }
+    async function addGoal(title: string, category: string, deadline: string, milestones: string[]) {
+        const { data } = await api.post('/api/goals', {
+            title,
+            category,
+            deadline: deadline || null,
+            milestones: milestones.filter(Boolean).map((label) => ({ label })),
+        })
+        goals.value.unshift(mapGoal(data))
+    }
+
+    async function removeGoal(id: string) {
+        await api.delete(`/api/goals/${id}`)
+        goals.value = goals.value.filter((g) => g.id !== id)
+    }
+
+    async function toggleMilestone(goalId: string, milestoneId: string) {
+        const { data } = await api.patch(`/api/goals/${goalId}/milestones/${milestoneId}`)
+        const goal = goals.value.find((g) => g.id === goalId)
+        if (!goal) return
+        const m = goal.milestones.find((m) => m.id === milestoneId)
+        if (m) m.done = data.done
+    }
+
+    async function addMilestone(goalId: string, label: string) {
+        const { data } = await api.post(`/api/goals/${goalId}/milestones`, { label })
+        const goal = goals.value.find((g) => g.id === goalId)
+        if (goal) goal.milestones.push({ id: String(data.id), label: data.label, done: data.done })
+    }
+
+    return { goals, progressOf, goalsOnTrackCount, fetchGoals, addGoal, removeGoal, toggleMilestone, addMilestone }
 })

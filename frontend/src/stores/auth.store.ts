@@ -1,74 +1,62 @@
 import { defineStore } from 'pinia'
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
+import { api } from '@/utils/api'
 
 interface AuthUser {
+    id: number
     name: string
     email: string
 }
 
-const STORAGE_KEY = 'lifeos_user'
-
 export const useAuthStore = defineStore('auth', () => {
-    const stored = localStorage.getItem(STORAGE_KEY)
-
-    const user = ref<AuthUser | null>(
-        stored ? JSON.parse(stored) : null,
-    )
-
+    const user = ref<AuthUser | null>(null)
+    const initialized = ref(false)
     const isAuthenticated = computed(() => user.value !== null)
 
-    watch(
-        user,
-        (val) => {
-            if (val) {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(val))
-            } else {
-                localStorage.removeItem(STORAGE_KEY)
-            }
-        },
-        { deep: true },
-    )
-
-    function login(email: string, _password: string) {
-        const name = email.split('@')[0] ?? 'User'
-
-        user.value = {
-            name,
-            email,
+    async function init() {
+        if (initialized.value) return
+        if (!localStorage.getItem('access_token')) {
+            initialized.value = true
+            return
+        }
+        try {
+            const { data } = await api.get('/api/auth/me')
+            user.value = data
+        } catch {
+            user.value = null
+            localStorage.removeItem('access_token')
+            localStorage.removeItem('refresh_token')
+        } finally {
+            initialized.value = true
         }
     }
 
-    function register(
-        name: string,
-        email: string,
-        _password: string,
-    ) {
-        user.value = {
-            name,
-            email,
-        }
+    async function login(email: string, password: string) {
+        const { data } = await api.post('/api/auth/login', { email, password })
+        localStorage.setItem('access_token', data.access_token)
+        localStorage.setItem('refresh_token', data.refresh_token)
+        const me = await api.get('/api/auth/me')
+        user.value = me.data
     }
 
-    function updateProfile(name: string, email: string) {
-        if (user.value) {
-            user.value = {
-                ...user.value,
-                name,
-                email,
-            }
-        }
+    async function register(name: string, email: string, password: string) {
+        const { data } = await api.post('/api/auth/register', { name, email, password })
+        localStorage.setItem('access_token', data.access_token)
+        localStorage.setItem('refresh_token', data.refresh_token)
+        const me = await api.get('/api/auth/me')
+        user.value = me.data
+    }
+
+    async function updateProfile(name: string, email: string) {
+        if (user.value) user.value = { ...user.value, name, email }
     }
 
     function logout() {
         user.value = null
+        initialized.value = false
+        localStorage.removeItem('access_token')
+        localStorage.removeItem('refresh_token')
     }
 
-    return {
-        user,
-        isAuthenticated,
-        login,
-        register,
-        updateProfile,
-        logout,
-    }
+    return { user, isAuthenticated, initialized, init, login, register, updateProfile, logout }
 })

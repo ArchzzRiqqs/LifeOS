@@ -1,5 +1,5 @@
 <script setup lang="ts">
-    import { computed, ref, watch } from 'vue'
+    import { computed, onMounted, ref, watch } from 'vue'
     import { Trash2 } from 'lucide-vue-next'
     import { useJournal } from '@/composables/useJournal'
     import { useConfirm } from '@/composables/useConfirm'
@@ -7,9 +7,11 @@
     import { MOOD_LABELS, type JournalMood } from '@/types/journal'
     import { toISODate } from '@/utils/calendar'
 
-    const { sortedEntries, todayEntry, saveEntry, removeEntry } = useJournal()
+    const { sortedEntries, todayEntry, fetchEntries, saveEntry, removeEntry } = useJournal()
     const confirm = useConfirm()
     const toast = useToast()
+
+    onMounted(() => fetchEntries())
 
     const todayIso = toISODate(new Date())
     const content = ref(todayEntry.value?.content ?? '')
@@ -26,15 +28,15 @@
 
     const isSaved = computed(() => content.value.trim() === (todayEntry.value?.content ?? '') && content.value.trim() !== '')
 
-    function handleSave() {
-        saveEntry(todayIso, content.value, mood.value)
+    async function handleSave() {
+        await saveEntry(todayIso, content.value, mood.value)
         toast.success('Jurnal tersimpan')
     }
 
     async function handleRemove(id: string) {
         const ok = await confirm('Entry jurnal ini akan dihapus permanen.', 'Hapus entry ini?')
         if (!ok) return
-        removeEntry(id)
+        await removeEntry(id)
         toast.info('Entry dihapus')
     }
 

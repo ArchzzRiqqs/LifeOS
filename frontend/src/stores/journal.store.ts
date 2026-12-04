@@ -1,66 +1,55 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { api } from '@/utils/api'
 import type { JournalEntry, JournalMood } from '@/types/journal'
-import { addDays, toISODate } from '@/utils/calendar'
+import { toISODate } from '@/utils/calendar'
 
-const today = new Date()
-const iso = (offsetDays: number) => toISODate(addDays(today, offsetDays))
+interface JournalApi {
+    id: number
+    date: string
+    content: string
+    mood: JournalMood
+    created_at: string
+}
+
+function mapEntry(e: JournalApi): JournalEntry {
+    return {
+        id: String(e.id),
+        date: e.date,
+        content: e.content,
+        mood: e.mood,
+        createdAt: e.created_at,
+    }
+}
 
 export const useJournalStore = defineStore('journal', () => {
-    const entries = ref<JournalEntry[]>([
-        {
-            id: 'j1',
-            date: iso(-1),
-            content: 'Hari ini cukup produktif — berhasil selesaikan 3 dari 4 tugas prioritas. Masih perlu latihan manajemen waktu buat sesi belajar malam.',
-            mood: 'good',
-            createdAt: `${iso(-1)}T21:15:00`,
-        },
-        {
-            id: 'j2',
-            date: iso(-3),
-            content: 'Sedikit kewalahan dengan deadline yang menumpuk. Coba lebih realistis soal berapa banyak yang bisa dikerjakan dalam sehari.',
-            mood: 'bad',
-            createdAt: `${iso(-3)}T22:40:00`,
-        },
-        {
-            id: 'j3',
-            date: iso(-6),
-            content: 'Konsisten olahraga minggu ini bikin badan lebih segar, dan itu kerasa ngaruh ke fokus kerja juga.',
-            mood: 'great',
-            createdAt: `${iso(-6)}T20:05:00`,
-        },
-    ])
+    const entries = ref<JournalEntry[]>([])
 
-    const sortedEntries = computed(() =>
-        [...entries.value].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    )
+    const sortedEntries = computed(() => [...entries.value].sort((a, b) => b.createdAt.localeCompare(a.createdAt)))
+    const todayEntry = computed(() => entries.value.find((e) => e.date === toISODate(new Date())))
 
     function entryForDate(date: string): JournalEntry | undefined {
         return entries.value.find((e) => e.date === date)
     }
 
-    const todayEntry = computed(() => entryForDate(toISODate(new Date())))
-
-    function saveEntry(date: string, content: string, mood: JournalMood) {
-        if (!content.trim()) return
-        const existing = entryForDate(date)
-        if (existing) {
-            existing.content = content.trim()
-            existing.mood = mood
-        } else {
-            entries.value.unshift({
-                id: crypto.randomUUID(),
-                date,
-                content: content.trim(),
-                mood,
-                createdAt: new Date().toISOString(),
-            })
-        }
+    async function fetchEntries() {
+        const { data } = await api.get('/api/journal')
+        entries.value = data.map(mapEntry)
     }
 
-    function removeEntry(id: string) {
+    async function saveEntry(date: string, content: string, mood: JournalMood) {
+        if (!content.trim()) return
+        const { data } = await api.put('/api/journal', { date, content: content.trim(), mood })
+        const mapped = mapEntry(data)
+        const idx = entries.value.findIndex((e) => e.date === date)
+        if (idx !== -1) entries.value[idx] = mapped
+        else entries.value.unshift(mapped)
+    }
+
+    async function removeEntry(id: string) {
+        await api.delete(`/api/journal/${id}`)
         entries.value = entries.value.filter((e) => e.id !== id)
     }
 
-    return { entries, sortedEntries, todayEntry, entryForDate, saveEntry, removeEntry }
+    return { entries, sortedEntries, todayEntry, entryForDate, fetchEntries, saveEntry, removeEntry }
 })

@@ -25,8 +25,7 @@
 <template>
     <header class="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
         <div class="flex items-center gap-3">
-            <button class="rounded-xl border border-slate-200 p-2 text-slate-600 lg:hidden" @click="uiStore.toggleMobileSidebar"
-                aria-label="Buka menu">
+            <button class="rounded-xl border border-slate-200 p-2 text-slate-600 lg:hidden" @click="uiStore.toggleMobileSidebar" aria-label="Buka menu">
                 <Menu :size="20" />
             </button>
             <h1 class="font-poppins text-lg font-bold text-slate-900 sm:text-xl">{{ pageTitle }}</h1>

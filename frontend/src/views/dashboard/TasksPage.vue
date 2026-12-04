@@ -1,16 +1,18 @@
 <script setup lang="ts">
-    import { computed, ref } from 'vue'
+    import { computed, onMounted, ref } from 'vue'
     import { CheckCircle2, Plus, Trash2 } from 'lucide-vue-next'
     import { useTasks } from '@/composables/useTasks'
     import { useConfirm } from '@/composables/useConfirm'
     import { useToast } from '@/composables/useToast'
 
-    const { tasks, toggleTask, addTask, removeTask } = useTasks()
+    const { tasks, toggleTask, addTask, removeTask, fetchTasks } = useTasks()
     const confirm = useConfirm()
     const toast = useToast()
 
     const newTaskTitle = ref('')
     const filter = ref<'all' | 'pending' | 'done'>('all')
+
+    onMounted(() => fetchTasks())
 
     const filteredTasks = computed(() => {
         if (filter.value === 'pending') return tasks.value.filter((t) => !t.done)
@@ -24,9 +26,9 @@
         low: 'bg-slate-100 text-slate-500',
     }
 
-    function handleAdd() {
+    async function handleAdd() {
         if (!newTaskTitle.value.trim()) return
-        addTask(newTaskTitle.value)
+        await addTask(newTaskTitle.value)
         toast.success('Tugas ditambahkan')
         newTaskTitle.value = ''
     }
@@ -34,7 +36,7 @@
     async function handleRemove(id: string, title: string) {
         const ok = await confirm(`"${title}" akan dihapus permanen dan gak bisa dikembalikan.`, 'Hapus tugas ini?')
         if (!ok) return
-        removeTask(id)
+        await removeTask(id)
         toast.info('Tugas dihapus')
     }
 </script>
@@ -49,9 +51,7 @@
         </form>
 
         <div class="flex gap-2">
-            <button v-for="tab in (['all', 'pending', 'done'] as const)" :key="tab" @click="filter = tab"
-                class="rounded-lg px-4 py-1.5 text-sm font-medium transition-colors"
-                :class="filter === tab ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'">
+            <button v-for="tab in (['all', 'pending', 'done'] as const)" :key="tab" @click="filter = tab" class="rounded-lg px-4 py-1.5 text-sm font-medium transition-colors" :class="filter === tab ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'">
                 {{ tab === 'all' ? 'Semua' : tab === 'pending' ? 'Belum selesai' : 'Selesai' }}
             </button>
         </div>

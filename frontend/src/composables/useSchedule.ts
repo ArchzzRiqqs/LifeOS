@@ -11,5 +11,8 @@ export function useSchedule() {
         todayEvents,
         eventsByDate,
         eventsForDate: store.eventsForDate,
+        fetchEvents: store.fetchEvents,
+        addEvent: store.addEvent,
+        removeEvent: store.removeEvent,
     }
 }

@@ -1,16 +1,10 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { api } from '@/utils/api'
 import type { Task, TaskPriority } from '@/types/task'
 
 export const useTasksStore = defineStore('tasks', () => {
-    const tasks = ref<Task[]>([
-        { id: 't1', title: 'Review project requirements', done: true, priority: 'high', dueDate: '2026-09-18' },
-        { id: 't2', title: 'Finish portfolio homepage', done: false, priority: 'high', dueDate: '2026-09-18' },
-        { id: 't3', title: 'Practice SQL for 30 minutes', done: false, priority: 'medium', dueDate: '2026-09-18' },
-        { id: 't4', title: 'Design system review', done: false, priority: 'high', dueDate: '2026-09-19' },
-        { id: 't5', title: 'Weekly retro notes', done: false, priority: 'medium', dueDate: '2026-09-19' },
-        { id: 't6', title: 'Reply to client email', done: true, priority: 'low', dueDate: '2026-09-17' },
-    ])
+    const tasks = ref<Task[]>([])
 
     const completedTasks = computed(() => tasks.value.filter((t) => t.done))
     const pendingTasks = computed(() => tasks.value.filter((t) => !t.done))
@@ -18,25 +12,40 @@ export const useTasksStore = defineStore('tasks', () => {
         tasks.value.length === 0 ? 0 : Math.round((completedTasks.value.length / tasks.value.length) * 100),
     )
 
-    function toggleTask(id: string) {
-        const task = tasks.value.find((t) => t.id === id)
-        if (task) task.done = !task.done
+    async function fetchTasks() {
+        const { data } = await api.get('/api/tasks')
+        tasks.value = data.map((t: any) => ({
+            id: String(t.id),
+            title: t.title,
+            done: t.done,
+            priority: t.priority as TaskPriority,
+            dueDate: t.due_date ?? '',
+        }))
     }
 
-    function addTask(title: string, priority: TaskPriority = 'medium', dueDate: string = new Date().toISOString().slice(0, 10)) {
+    async function addTask(title: string, priority: TaskPriority = 'medium', dueDate: string = new Date().toISOString().slice(0, 10)) {
         if (!title.trim()) return
+        const { data } = await api.post('/api/tasks', { title: title.trim(), priority, due_date: dueDate || null })
         tasks.value.unshift({
-            id: crypto.randomUUID(),
-            title: title.trim(),
-            done: false,
-            priority,
-            dueDate,
+            id: String(data.id),
+            title: data.title,
+            done: data.done,
+            priority: data.priority,
+            dueDate: data.due_date ?? '',
         })
     }
 
-    function removeTask(id: string) {
+    async function toggleTask(id: string) {
+        const task = tasks.value.find((t) => t.id === id)
+        if (!task) return
+        const { data } = await api.patch(`/api/tasks/${id}`, { done: !task.done })
+        task.done = data.done
+    }
+
+    async function removeTask(id: string) {
+        await api.delete(`/api/tasks/${id}`)
         tasks.value = tasks.value.filter((t) => t.id !== id)
     }
 
-    return { tasks, completedTasks, pendingTasks, completionRate, toggleTask, addTask, removeTask }
+    return { tasks, completedTasks, pendingTasks, completionRate, fetchTasks, toggleTask, addTask, removeTask }
 })

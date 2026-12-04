@@ -10,6 +10,7 @@ export function useTasks() {
         completedTasks,
         pendingTasks,
         completionRate,
+        fetchTasks: store.fetchTasks,
         toggleTask: store.toggleTask,
         addTask: store.addTask,
         removeTask: store.removeTask,

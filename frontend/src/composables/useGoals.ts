@@ -9,6 +9,10 @@ export function useGoals() {
         goals,
         goalsOnTrackCount,
         progressOf: store.progressOf,
+        fetchGoals: store.fetchGoals,
+        addGoal: store.addGoal,
+        removeGoal: store.removeGoal,
         toggleMilestone: store.toggleMilestone,
+        addMilestone: store.addMilestone,
     }
 }

@@ -10,6 +10,7 @@ export function useJournal() {
         sortedEntries,
         todayEntry,
         entryForDate: store.entryForDate,
+        fetchEntries: store.fetchEntries,
         saveEntry: store.saveEntry,
         removeEntry: store.removeEntry,
     }

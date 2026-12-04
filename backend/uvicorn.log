@@ -1,0 +1,145 @@
+INFO:     Will watch for changes in these directories: ['c:\\Projects\\LifeOS\\backend']
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [22428] using WatchFiles
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\passlib\handlers\bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+Process SpawnProcess-1:
+Traceback (most recent call last):
+  File "C:\Users\Toriq Habil Fadhila\AppData\Local\Python\pythoncore-3.14-64\Lib\multiprocessing\process.py", line 320, in _bootstrap
+    self.run()
+    ~~~~~~~~^^
+  File "C:\Users\Toriq Habil Fadhila\AppData\Local\Python\pythoncore-3.14-64\Lib\multiprocessing\process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\uvicorn\_subprocess.py", line 80, in subprocess_started
+    target(sockets=sockets)
+    ~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\uvicorn\server.py", line 86, in run
+    return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
+  File "C:\Users\Toriq Habil Fadhila\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 204, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "C:\Users\Toriq Habil Fadhila\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\runners.py", line 127, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\Toriq Habil Fadhila\AppData\Local\Python\pythoncore-3.14-64\Lib\asyncio\base_events.py", line 719, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\uvicorn\server.py", line 90, in serve
+    await self._serve(sockets)
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\uvicorn\server.py", line 97, in _serve
+    config.load()
+    ~~~~~~~~~~~^^
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\uvicorn\config.py", line 511, in load
+    self.loaded_app = self.load_app()
+                      ~~~~~~~~~~~~~^^
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\uvicorn\config.py", line 434, in load_app
+    return import_from_string(self.app)
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\uvicorn\importer.py", line 19, in import_from_string
+    module = importlib.import_module(module_str)
+  File "C:\Users\Toriq Habil Fadhila\AppData\Local\Python\pythoncore-3.14-64\Lib\importlib\__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1398, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1371, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1342, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 938, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 759, in exec_module
+  File "<frozen importlib._bootstrap>", line 491, in _call_with_frames_removed
+  File "c:\Projects\LifeOS\backend\app\main.py", line 4, in <module>
+    from app.routers import auth
+  File "c:\Projects\LifeOS\backend\app\routers\auth.py", line 20, in <module>
+    _DUMMY_HASH = hash_password("dummy-constant-time-placeholder")
+  File "c:\Projects\LifeOS\backend\app\security.py", line 23, in hash_password
+    return pwd_context.hash(plain_password)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\passlib\context.py", line 2258, in hash
+    return record.hash(secret, **kwds)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\passlib\utils\handlers.py", line 779, in hash
+    self.checksum = self._calc_checksum(secret)
+                    ~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\passlib\handlers\bcrypt.py", line 591, in _calc_checksum
+    self._stub_requires_backend()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\passlib\utils\handlers.py", line 2254, in _stub_requires_backend
+    cls.set_backend()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\passlib\utils\handlers.py", line 2156, in set_backend
+    return owner.set_backend(name, dryrun=dryrun)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\passlib\utils\handlers.py", line 2163, in set_backend
+    return cls.set_backend(name, dryrun=dryrun)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\passlib\utils\handlers.py", line 2188, in set_backend
+    cls._set_backend(name, dryrun)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\passlib\utils\handlers.py", line 2311, in _set_backend
+    super(SubclassBackendMixin, cls)._set_backend(name, dryrun)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\passlib\utils\handlers.py", line 2224, in _set_backend
+    ok = loader(**kwds)
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\passlib\handlers\bcrypt.py", line 626, in _load_backend_mixin
+    return mixin_cls._finalize_backend_mixin(name, dryrun)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\passlib\handlers\bcrypt.py", line 421, in _finalize_backend_mixin
+    if detect_wrap_bug(IDENT_2A):
+       ~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\passlib\handlers\bcrypt.py", line 380, in detect_wrap_bug
+    if verify(secret, bug_hash):
+       ~~~~~~^^^^^^^^^^^^^^^^^^
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\passlib\utils\handlers.py", line 792, in verify
+    return consteq(self._calc_checksum(secret), chk)
+                   ~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "C:\Projects\LifeOS\backend\.venv\Lib\site-packages\passlib\handlers\bcrypt.py", line 655, in _calc_checksum
+    hash = _bcrypt.hashpw(secret, config)
+ValueError: password cannot be longer than 72 bytes, truncate manually if necessary (e.g. my_password[:72])
+WARNING:  WatchFiles detected changes in 'app\security.py'. Reloading...
+ INFO:     Started server process [20308]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in '.venv\Lib\site-packages\~asslib\tests\_test_bad_register.py', '.venv\Lib\site-packages\~asslib\ifc.py', '.venv\Lib\site-packages\~asslib\handlers\des_crypt.py', '.venv\Lib\site-packages\~asslib\handlers\sha1_crypt.py', '.venv\Lib\site-packages\~asslib\handlers\mssql.py', '.venv\Lib\site-packages\~asslib\pwd.py', '.venv\Lib\site-packages\~asslib\tests\tox_support.py', '.venv\Lib\site-packages\~asslib\totp.py', '.venv\Lib\site-packages\~asslib\tests\test_hosts.py', '.venv\Lib\site-packages\~asslib\apache.py', '.venv\Lib\site-packages\~asslib\crypto\_blowfish\__init__.py', '.venv\Lib\site-packages\~asslib\__init__.py', '.venv\Lib\site-packages\~asslib\handlers\mysql.py', '.venv\Lib\site-packages\~asslib\handlers\sun_md5_crypt.py', '.venv\Lib\site-packages\~asslib\crypto\scrypt\_gen_files.py', '.venv\Lib\site-packages\~asslib\handlers\oracle.py', '.venv\Lib\site-packages\~asslib\crypto\_blowfish\_gen_files.py', '.venv\Lib\site-packages\~asslib\hash.py', '.venv\Lib\site-packages\~asslib\handlers\md5_crypt.py', '.venv\Lib\site-packages\~asslib\utils\pbkdf2.py', '.venv\Lib\site-packages\~asslib\handlers\windows.py', '.venv\Lib\site-packages\~asslib\tests\test_utils_pbkdf2.py', '.venv\Lib\site-packages\~asslib\handlers\phpass.py', '.venv\Lib\site-packages\~asslib\handlers\pbkdf2.py', '.venv\Lib\site-packages\~asslib\ext\__init__.py', '.venv\Lib\site-packages\~asslib\utils\des.py', '.venv\Lib\site-packages\~asslib\handlers\scrypt.py', '.venv\Lib\site-packages\~asslib\tests\test_context.py', '.venv\Lib\site-packages\~asslib\tests\test_pwd.py', '.venv\Lib\site-packages\~asslib\ext\django\models.py', '.venv\Lib\site-packages\~asslib\utils\compat\_ordered_dict.py', '.venv\Lib\site-packages\~asslib\tests\test_win32.py', '.venv\Lib\site-packages\~asslib\crypto\scrypt\__init__.py', '.venv\Lib\site-packages\~asslib\crypto\scrypt\_builtin.py', '.venv\Lib\site-packages\~asslib\tests\test_utils_md4.py', '.venv\Lib\site-packages\~asslib\handlers\argon2.py', '.venv\Lib\site-packages\~asslib\tests\test_registry.py', '.venv\Lib\site-packages\~asslib\utils\md4.py', '.venv\Lib\site-packages\~asslib\crypto\des.py', '.venv\Lib\site-packages\~asslib\handlers\ldap_digests.py', '.venv\Lib\site-packages\~asslib\tests\test_utils.py', '.venv\Lib\site-packages\~asslib\tests\test_apache.py', '.venv\Lib\site-packages\~asslib\crypto\__init__.py', '.venv\Lib\site-packages\~asslib\handlers\django.py', '.venv\Lib\site-packages\~asslib\tests\__main__.py', '.venv\Lib\site-packages\~asslib\crypto\_blowfish\base.py', '.venv\Lib\site-packages\~asslib\ext\django\__init__.py', '.venv\Lib\site-packages\~asslib\tests\test_handlers_django.py', '.venv\Lib\site-packages\~asslib\crypto\_md4.py', '.venv\Lib\site-packages\~asslib\tests\test_ext_django_source.py', '.venv\Lib\site-packages\~asslib\tests\test_crypto_builtin_md4.py', '.venv\Lib\site-packages\~asslib\win32.py', '.venv\Lib\site-packages\~asslib\tests\test_handlers.py', '.venv\Lib\site-packages\~asslib\handlers\postgres.py', '.venv\Lib\site-packages\~asslib\tests\test_context_deprecated.py', '.venv\Lib\site-packages\~asslib\context.py', '.venv\Lib\site-packages\~asslib\utils\decor.py', '.venv\Lib\site-packages\~asslib\handlers\sha2_crypt.py', '.venv\Lib\site-packages\~asslib\crypto\scrypt\_salsa.py', '.venv\Lib\site-packages\~asslib\exc.py', '.venv\Lib\site-packages\~asslib\handlers\digests.py', '.venv\Lib\site-packages\~asslib\handlers\__init__.py', '.venv\Lib\site-packages\~asslib\tests\test_apps.py', '.venv\Lib\site-packages\~asslib\tests\test_crypto_des.py', '.venv\Lib\site-packages\~asslib\tests\test_crypto_digest.py', '.venv\Lib\site-packages\~asslib\apps.py', '.venv\Lib\site-packages\~asslib\hosts.py', '.venv\Lib\site-packages\~asslib\tests\test_handlers_bcrypt.py', '.venv\Lib\site-packages\~asslib\utils\__init__.py', '.venv\Lib\site-packages\~asslib\tests\test_handlers_pbkdf2.py', '.venv\Lib\site-packages\~asslib\tests\backports.py', '.venv\Lib\site-packages\~asslib\utils\handlers.py', '.venv\Lib\site-packages\~asslib\tests\test_utils_handlers.py', '.venv\Lib\site-packages\~asslib\tests\test_ext_django.py', '.venv\Lib\site-packages\~asslib\handlers\scram.py', '.venv\Lib\site-packages\~asslib\handlers\misc.py', '.venv\Lib\site-packages\~asslib\handlers\fshp.py', '.venv\Lib\site-packages\~asslib\utils\binary.py', '.venv\Lib\site-packages\~asslib\handlers\roundup.py', '.venv\Lib\site-packages\~asslib\crypto\digest.py', '.venv\Lib\site-packages\~asslib\ext\django\utils.py', '.venv\Lib\site-packages\~asslib\handlers\cisco.py', '.venv\Lib\site-packages\~asslib\tests\test_handlers_scrypt.py', '.venv\Lib\site-packages\~asslib\tests\test_totp.py', '.venv\Lib\site-packages\~asslib\tests\test_handlers_cisco.py', '.venv\Lib\site-packages\~asslib\handlers\bcrypt.py', '.venv\Lib\site-packages\~asslib\tests\__init__.py', '.venv\Lib\site-packages\~asslib\tests\test_crypto_scrypt.py', '.venv\Lib\site-packages\~asslib\registry.py', '.venv\Lib\site-packages\~asslib\tests\test_handlers_argon2.py', '.venv\Lib\site-packages\~asslib\tests\utils.py', '.venv\Lib\site-packages\~asslib\crypto\_blowfish\unrolled.py', '.venv\Lib\site-packages\~asslib\utils\compat\__init__.py'. Reloading...
+ INFO:     127.0.0.1:54323 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54323 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49624 - "POST /api/auth/register HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:49624 - "POST /api/auth/register HTTP/1.1" 422 Unprocessable Content
+2026-10-03 20:42:30,229 INFO sqlalchemy.engine.Engine select pg_catalog.version()
+2026-10-03 20:42:30,229 INFO sqlalchemy.engine.Engine [raw sql] {}
+2026-10-03 20:42:30,231 INFO sqlalchemy.engine.Engine select current_schema()
+2026-10-03 20:42:30,231 INFO sqlalchemy.engine.Engine [raw sql] {}
+2026-10-03 20:42:30,233 INFO sqlalchemy.engine.Engine show standard_conforming_strings
+2026-10-03 20:42:30,233 INFO sqlalchemy.engine.Engine [raw sql] {}
+2026-10-03 20:42:30,235 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-10-03 20:42:30,242 INFO sqlalchemy.engine.Engine SELECT users.id AS users_id, users.name AS users_name, users.email AS users_email, users.password_hash AS users_password_hash, users.created_at AS users_created_at 
+FROM users 
+WHERE users.email = %(email_1)s 
+ LIMIT %(param_1)s
+2026-10-03 20:42:30,242 INFO sqlalchemy.engine.Engine [generated in 0.00061s] {'email_1': 'test@example.com', 'param_1': 1}
+2026-10-03 20:42:30,672 INFO sqlalchemy.engine.Engine INSERT INTO users (name, email, password_hash, created_at) VALUES (%(name)s, %(email)s, %(password_hash)s, %(created_at)s) RETURNING users.id
+2026-10-03 20:42:30,672 INFO sqlalchemy.engine.Engine [generated in 0.00048s] {'name': 'Test User', 'email': 'test@example.com', 'password_hash': '$2b$12$rHMrqA1EUB5JGZuxmaMaiu.W2wNccwNc2lmj8iUUhNGTzD0qyB/zG', 'created_at': datetime.datetime(2026, 10, 3, 13, 42, 30, 671939)}
+2026-10-03 20:42:30,694 INFO sqlalchemy.engine.Engine COMMIT
+2026-10-03 20:42:30,699 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-10-03 20:42:30,702 INFO sqlalchemy.engine.Engine SELECT users.id, users.name, users.email, users.password_hash, users.created_at 
+FROM users 
+WHERE users.id = %(pk_1)s
+2026-10-03 20:42:30,702 INFO sqlalchemy.engine.Engine [generated in 0.00037s] {'pk_1': 1}
+INFO:     127.0.0.1:52324 - "POST /api/auth/register HTTP/1.1" 201 Created
+2026-10-03 20:42:30,730 INFO sqlalchemy.engine.Engine ROLLBACK
+2026-10-03 20:43:07,467 INFO sqlalchemy.engine.Engine BEGIN (implicit)
+2026-10-03 20:43:07,468 INFO sqlalchemy.engine.Engine SELECT users.id AS users_id, users.name AS users_name, users.email AS users_email, users.password_hash AS users_password_hash, users.created_at AS users_created_at 
+FROM users 
+WHERE users.email = %(email_1)s 
+ LIMIT %(param_1)s
+2026-10-03 20:43:07,468 INFO sqlalchemy.engine.Engine [cached since 37.23s ago] {'email_1': 'test@example.com', 'param_1': 1}
+INFO:     127.0.0.1:53046 - "POST /api/auth/login HTTP/1.1" 200 OK
+2026-10-03 20:43:07,894 INFO sqlalchemy.engine.Engine ROLLBACK
+INFO:     127.0.0.1:57212 - "GET /api/auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:50060 - "POST /api/auth/login HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:50822 - "POST /api/auth/login HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:56492 - "GET /docs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56492 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52019 - "POST /api/auth/login HTTP/1.1" 422 Unprocessable Content
